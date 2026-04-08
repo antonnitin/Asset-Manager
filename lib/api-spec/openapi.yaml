@@ -1,15 +1,24 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AI Business Analytics & Data Insights Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: datasets
+    description: Dataset management
+  - name: analysis
+    description: Automated EDA and data analysis
+  - name: reports
+    description: AI-generated reports and insights
+  - name: dashboard
+    description: Dashboard summaries and KPIs
+  - name: onboarding
+    description: User onboarding profile
 paths:
   /healthz:
     get:
@@ -24,6 +33,284 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /datasets:
+    get:
+      operationId: listDatasets
+      tags: [datasets]
+      summary: List all datasets
+      responses:
+        "200":
+          description: List of datasets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Dataset"
+    post:
+      operationId: uploadDataset
+      tags: [datasets]
+      summary: Upload a dataset file
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                name:
+                  type: string
+              required:
+                - file
+                - name
+      responses:
+        "201":
+          description: Dataset created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dataset"
+
+  /datasets/{id}:
+    get:
+      operationId: getDataset
+      tags: [datasets]
+      summary: Get dataset details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dataset details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dataset"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteDataset
+      tags: [datasets]
+      summary: Delete a dataset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /datasets/{id}/analyze:
+    post:
+      operationId: analyzeDataset
+      tags: [analysis]
+      summary: Run automated EDA on a dataset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+
+  /datasets/{id}/analysis:
+    get:
+      operationId: getAnalysis
+      tags: [analysis]
+      summary: Get existing analysis results for a dataset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "404":
+          description: No analysis found
+
+  /datasets/{id}/clean:
+    post:
+      operationId: cleanDataset
+      tags: [analysis]
+      summary: Auto-clean dataset (impute missing values, drop duplicates)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Clean results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CleanResult"
+
+  /datasets/{id}/generate-report:
+    post:
+      operationId: generateReport
+      tags: [reports]
+      summary: Generate AI insights report from dataset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Report generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      summary: List all reports
+      responses:
+        "200":
+          description: List of reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+
+  /reports/{id}:
+    get:
+      operationId: getReport
+      tags: [reports]
+      summary: Get report details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteReport
+      tags: [reports]
+      summary: Delete a report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard KPI summary
+      responses:
+        "200":
+          description: Dashboard KPIs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-insights:
+    get:
+      operationId: getRecentInsights
+      tags: [dashboard]
+      summary: Get recent AI-generated insights feed
+      responses:
+        "200":
+          description: Recent insights
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecentInsight"
+
+  /dashboard/activity:
+    get:
+      operationId: getDashboardActivity
+      tags: [dashboard]
+      summary: Get recent activity timeline
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /onboarding:
+    get:
+      operationId: getOnboarding
+      tags: [onboarding]
+      summary: Get onboarding profile
+      responses:
+        "200":
+          description: Onboarding profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingProfile"
+        "404":
+          description: Not found
+    post:
+      operationId: saveOnboarding
+      tags: [onboarding]
+      summary: Save onboarding profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnboardingInput"
+      responses:
+        "200":
+          description: Profile saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OnboardingProfile"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +321,382 @@ components:
       required:
         - status
 
+    Dataset:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        fileName:
+          type: string
+        fileType:
+          type: string
+        rowCount:
+          type: ["integer", "null"]
+        columnCount:
+          type: ["integer", "null"]
+        sizeBytes:
+          type: integer
+        status:
+          type: string
+          enum: [uploaded, analyzing, analyzed, error]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - fileName
+        - fileType
+        - sizeBytes
+        - status
+        - createdAt
+        - updatedAt
+
+    AnalysisResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        datasetId:
+          type: integer
+        summaryStats:
+          type: object
+          description: Column-level statistics (mean, median, std, min, max)
+        columnInfo:
+          type: array
+          items:
+            $ref: "#/components/schemas/ColumnInfo"
+        distributions:
+          type: object
+          description: Histogram data for numerical columns
+        correlations:
+          type: object
+          description: Correlation matrix data
+        anomalies:
+          type: array
+          items:
+            $ref: "#/components/schemas/Anomaly"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - datasetId
+        - summaryStats
+        - columnInfo
+        - distributions
+        - correlations
+        - anomalies
+        - createdAt
+
+    ColumnInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        dataType:
+          type: string
+        missingCount:
+          type: integer
+        uniqueCount:
+          type: integer
+        sampleValues:
+          type: array
+          items:
+            type: string
+      required:
+        - name
+        - dataType
+        - missingCount
+        - uniqueCount
+
+    Anomaly:
+      type: object
+      properties:
+        column:
+          type: string
+        rowIndex:
+          type: integer
+        value:
+          type: number
+        score:
+          type: number
+        description:
+          type: string
+      required:
+        - column
+        - rowIndex
+        - value
+        - score
+        - description
+
+    CleanResult:
+      type: object
+      properties:
+        originalRows:
+          type: integer
+        cleanedRows:
+          type: integer
+        duplicatesRemoved:
+          type: integer
+        missingValuesFilled:
+          type: integer
+        columnsAffected:
+          type: array
+          items:
+            type: string
+      required:
+        - originalRows
+        - cleanedRows
+        - duplicatesRemoved
+        - missingValuesFilled
+        - columnsAffected
+
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+        datasetId:
+          type: integer
+        datasetName:
+          type: string
+        title:
+          type: string
+        executiveSummary:
+          type: string
+        trends:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendItem"
+        anomalyInsights:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnomalyInsight"
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recommendation"
+        status:
+          type: string
+          enum: [generating, completed, error]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - datasetId
+        - datasetName
+        - title
+        - executiveSummary
+        - trends
+        - anomalyInsights
+        - recommendations
+        - status
+        - createdAt
+
+    TrendItem:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        direction:
+          type: string
+          enum: [up, down, stable]
+        magnitude:
+          type: string
+          enum: [low, medium, high]
+        column:
+          type: string
+      required:
+        - title
+        - description
+        - direction
+        - magnitude
+
+    AnomalyInsight:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        affectedColumn:
+          type: string
+        explanation:
+          type: string
+      required:
+        - title
+        - description
+        - severity
+        - affectedColumn
+        - explanation
+
+    Recommendation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high]
+        category:
+          type: string
+        completed:
+          type: boolean
+      required:
+        - id
+        - title
+        - description
+        - priority
+        - category
+        - completed
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalDatasets:
+          type: integer
+        totalRowsProcessed:
+          type: integer
+        anomaliesDetected:
+          type: integer
+        reportsGenerated:
+          type: integer
+        dataSourcesActive:
+          type: integer
+        rowsTrend:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              value:
+                type: integer
+            required:
+              - date
+              - value
+        anomaliesTrend:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              value:
+                type: integer
+            required:
+              - date
+              - value
+      required:
+        - totalDatasets
+        - totalRowsProcessed
+        - anomaliesDetected
+        - reportsGenerated
+        - dataSourcesActive
+        - rowsTrend
+        - anomaliesTrend
+
+    RecentInsight:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [anomaly, trend, recommendation]
+        title:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [info, warning, critical]
+        datasetName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - title
+        - description
+        - severity
+        - datasetName
+        - createdAt
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        action:
+          type: string
+        description:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - action
+        - description
+        - timestamp
+
+    OnboardingProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        industry:
+          type: string
+        companySize:
+          type: string
+        dataGoals:
+          type: array
+          items:
+            type: string
+        completed:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - industry
+        - companySize
+        - dataGoals
+        - completed
+        - createdAt
+
+    OnboardingInput:
+      type: object
+      properties:
+        industry:
+          type: string
+        companySize:
+          type: string
+        dataGoals:
+          type: array
+          items:
+            type: string
+      required:
+        - industry
+        - companySize
+        - dataGoals
